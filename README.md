@@ -125,6 +125,55 @@ createdb ashare
 ./scripts/run_ingestion.sh --init-db-only
 ```
 
+## 前端数据工作台
+
+项目提供了一个本地 Streamlit 前端，适合用浏览器完成数据采集、数据查询、表结构查看和后续分析功能预留。
+
+安装前端依赖：
+
+```bash
+pip install -e ".[ui]"
+```
+
+如果你同时需要开发测试依赖：
+
+```bash
+pip install -e ".[dev,ui]"
+```
+
+启动前端：
+
+```bash
+./scripts/run_ui.sh
+```
+
+启动后浏览器打开 Streamlit 提示的本地地址，通常是：
+
+```text
+http://localhost:8501
+```
+
+如果默认端口被占用，可以指定端口：
+
+```bash
+./scripts/run_ui.sh --server.port 8519
+```
+
+前端包含 4 个页面：
+
+1. `数据采集`：支持初始化数据库、P0/P1 单日采集、免费源基础数据采集、指定股票定向采集、全市场时间段批量采集、质量检查。
+2. `数据查询`：选择数据表后，可按股票代码、指数代码、名称关键词和日期范围查询，并支持分页和下载当前页 CSV。
+3. `表结构字典`：展示每张表的中文说明、数据层级、主键、常用筛选字段和真实数据库字段结构。
+4. `分析预留`：预留策略参数、买卖点结果表和图表区域，当前不运行分析算法。
+
+采集任务会在前端后台执行，提交后会返回任务 ID，并在页面中显示任务状态、耗时、结果、错误信息和最近采集日志。长时间批量采集时不要关闭运行 `./scripts/run_ui.sh` 的终端。
+
+注意：
+
+- 前端仍然使用项目根目录 `.env` 中的 `DATABASE_URL` 和 `TUSHARE_TOKEN`，不会在页面展示这些敏感值。
+- `Streamlit` 任务状态只保存在当前前端进程内；历史采集记录以数据库表 `ingestion_job_log` 为准。
+- 免费源批量采集依赖 AKShare/东方财富接口，网络不稳定时可先用 `limit` 小批量试跑，再补跑失败股票。
+
 ## Tushare 权限不足时：用免费源先填基础数据
 
 如果你的 Tushare Token 暂时没有 `trade_cal`、`stock_st` 等权限，可以先用 AKShare 和本地规则补基础数据。这个流程不需要 Tushare 高级权限，只需要 `.env` 里有可用的 `DATABASE_URL`。
@@ -241,7 +290,9 @@ python -m ashare_data quality-check --date 20260430
 - `ashare_data/collectors/`：Tushare、AKShare、BaoStock 原始数据采集。
 - `ashare_data/storage/`：数据库连接、upsert、raw parquet 归档。
 - `ashare_data/jobs/`：P0/P1 同步、历史回补、质量检查。
+- `ashare_data/ui/`：Streamlit 前端、后台任务队列、表结构字典和查询服务。
 - `sql/init_db.sql`：PostgreSQL 初始化 DDL。
+- `scripts/run_ui.sh`：启动本地前端数据工作台。
 - `data/raw/`：运行时生成的原始响应归档目录。
 
 ## 运行建议

@@ -25,6 +25,9 @@ dependencies = [
 dev = [
   "pytest>=8.0",
 ]
+ui = [
+  "streamlit>=1.35",
+]
 
 [project.scripts]
 ashare-data = "ashare_data.cli:main"
